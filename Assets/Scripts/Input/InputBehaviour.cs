@@ -36,4 +36,32 @@ public class InputBehaviour : MonoBehaviour
         
         return moveDir;
     }
+
+    public Vector2 getInputLookVector2()
+    {
+        Vector2 lookDir = userInput.Player.Look.ReadValue<Vector2>();
+        
+        return lookDir;
+    }
+
+    public bool getShiftPressed()
+    {
+        bool shiftPressed = userInput.Player.Sprint.ReadValue<float>() == 1f;
+
+        return shiftPressed;
+    }
+
+    public bool getSpacePressed()
+    {
+        bool spacePressed = userInput.Player.Jump.ReadValue<float>() == 1f;
+
+        return spacePressed;
+    }
+
+    public bool getCPressed()
+    {
+        bool spacePressed = userInput.Player.Dash.ReadValue<float>() == 1f;
+
+        return spacePressed;
+    }
 }
