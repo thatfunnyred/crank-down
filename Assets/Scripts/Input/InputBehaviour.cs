@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class InputBehaviour : MonoBehaviour
 {
     public static InputBehaviour Instance {get; private set;}
@@ -60,8 +61,20 @@ public class InputBehaviour : MonoBehaviour
 
     public bool getCPressed()
     {
-        bool spacePressed = userInput.Player.Dash.ReadValue<float>() == 1f;
+        bool CPressed = userInput.Player.Dash.ReadValue<float>() == 1f;
 
-        return spacePressed;
+        return CPressed;
+    }
+
+    public bool getEPressed()
+    {
+        bool EPressed = userInput.Player.Interact.ReadValue<float>() == 1f;
+
+        return EPressed;
+    }
+
+    public UserInput getUserInput()
+    {
+        return userInput;
     }
 }

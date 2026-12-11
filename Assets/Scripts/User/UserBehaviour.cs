@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class UserBehaviour : MonoBehaviour
 {
@@ -17,6 +18,8 @@ public class UserBehaviour : MonoBehaviour
     private float dashCooldown = 2f;
     [SerializeField]
     private float dashForce = 2f;
+    [SerializeField]
+    private float interactReach = 2f;
 
     [Header("References")]
     [SerializeField]
@@ -28,9 +31,28 @@ public class UserBehaviour : MonoBehaviour
 
     private float currentSpeed = 0.0f;
     private float cameraX = 0.0f;
-    [SerializeField]
-    private bool isGrounded = false;
+    public bool isGrounded = false;
     private float dashTimeout = 0f;
+    private Rigidbody rb;
+    private Vector3 dashVelocity;
+
+    private UserInput userInput;
+
+    private void Start() 
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    private void OnEnable() 
+    {
+        userInput = InputBehaviour.Instance.getUserInput();
+        userInput.Player.Interact.performed += handleInteract;
+    }
+
+    private void OnDisable() 
+    {
+        userInput.Player.Interact.performed -= handleInteract;
+    }
 
     private void FixedUpdate()
     {
@@ -45,9 +67,10 @@ public class UserBehaviour : MonoBehaviour
     {
         // if(jumpPressed) return;
 
-        if(currentSpeed > maxSpeed) 
+        if(rb.linearVelocity.magnitude > maxSpeed) 
         {
             speedLines.Play();
+            speedLines.startSpeed = Mathf.Max(getLinearVelocityMagnitude(), 5f);
         }else{
             speedLines.Stop();
         }
@@ -65,7 +88,37 @@ public class UserBehaviour : MonoBehaviour
 
         currentSpeed = Mathf.Clamp(currentSpeed, -currentMaxSpeed, currentMaxSpeed);
 
-        transform.position += (transform.forward * moveDir.y + transform.right * moveDir.x) * currentSpeed * Time.fixedDeltaTime;
+        Vector3 moveVelocity = (transform.forward * moveDir.y + transform.right * moveDir.x) * currentSpeed;
+
+        Vector3 planarVelocity = new Vector3(
+            moveVelocity.x + dashVelocity.x,
+            0f,
+            moveVelocity.z + dashVelocity.z
+        );
+
+        if (planarVelocity.sqrMagnitude > 0.0001f)
+        {
+            float radius = 0.5f;
+            float extra = 0.1f;
+            float checkDist = planarVelocity.magnitude * Time.fixedDeltaTime + extra;
+
+            Vector3 origin = transform.position;
+
+            if (Physics.SphereCast(origin, radius * 0.95f, planarVelocity.normalized, out RaycastHit hit, checkDist))
+            {
+                Vector3 wallNormal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
+
+                float into = Vector3.Dot(planarVelocity, wallNormal);
+                if (into < 0f)
+                {
+                    planarVelocity -= wallNormal * into;
+                }
+
+                Debug.DrawRay(hit.point, wallNormal, Color.green);
+            }
+        }
+
+        rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f) + planarVelocity;
     }
 
     private void updateLook()
@@ -81,31 +134,17 @@ public class UserBehaviour : MonoBehaviour
     private void handleJump() 
     {
         RaycastHit hit;
-        isGrounded = Physics.Raycast(transform.position + (transform.up * 1.5f), -transform.up, out hit, 2f, whatIsGround);
+        isGrounded = Physics.Raycast(transform.position + (transform.up * 0.5f), -transform.up, out hit, 0.6f, whatIsGround);
 
         Vector2 moveDir = InputBehaviour.Instance.getInputMoveVector2();
         if(InputBehaviour.Instance.getSpacePressed() && isGrounded)
         {
-            GetComponent<Rigidbody>().AddForce((transform.up) * jumpForce, ForceMode.Impulse);
+            rb.linearVelocity = new Vector3(
+                rb.linearVelocity.x,
+                rb.linearVelocity.y + jumpForce,
+                rb.linearVelocity.z
+            );
         }
-
-        // jumpPressed = jumpPressed ? true : InputBehaviour.Instance.getSpacePressed() && isGrounded;
-
-        // if(jumpPressed)
-        // {
-        //     jumpPressedTime += Time.fixedDeltaTime;
-        //     jumpPressedTime = Mathf.Clamp(jumpPressedTime, 1f, 2f);
-
-        //     cameraBehaviour.setCameraShake(jumpPressedTime);
-
-        //     if(!InputBehaviour.Instance.getSpacePressed())
-        //     {
-        //         GetComponent<Rigidbody>().AddForce((transform.up + transform.forward) * jumpForce * jumpPressedTime, ForceMode.Impulse);
-        //         jumpPressed = false;
-        //         jumpPressedTime = 0f;
-        //         cameraBehaviour.setCameraShake(0f);
-        //     }
-        // }
     }
 
     private void handleDash() 
@@ -114,10 +153,48 @@ public class UserBehaviour : MonoBehaviour
         if(InputBehaviour.Instance.getCPressed() && dashTimeout <= 0.1f)
         {
             dashTimeout = dashCooldown;
-            GetComponent<Rigidbody>().AddForce((transform.forward * moveDir.y + transform.right * moveDir.x) * dashForce, ForceMode.Impulse);
+
+            Vector3 dashDirection = cameraBehaviour.transform.forward;
+
+            dashVelocity = dashDirection * dashForce;
+
+            rb.linearVelocity = new Vector3(
+                rb.linearVelocity.x,
+                rb.linearVelocity.y + dashDirection.y * dashForce,
+                rb.linearVelocity.z
+            );
         }
 
         if(dashTimeout > 0.1f) dashTimeout -= Time.fixedDeltaTime;
+
+        dashVelocity = Vector3.Lerp(dashVelocity, Vector3.zero, Time.fixedDeltaTime * 5f);
+    }
+
+    private void handleInteract(InputAction.CallbackContext context) 
+    {
+        RaycastHit hit;
+        Camera cam = cameraBehaviour.GetComponent<Camera>();
+        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
+        if (Physics.Raycast(ray, out hit, interactReach))
+        {
+            if(hit.collider.tag == "main-door")
+            {
+                GameBehaviour.Instance.loadLevel();
+            }
+        }   
+    }
+
+    public void resetMomentum()
+    {
+        currentSpeed = 0f;
+        dashVelocity = Vector3.zero;
+
+        rb.linearVelocity = Vector3.zero;
+    }
+
+    public float getLinearVelocityMagnitude()
+    {
+        return rb.linearVelocity.magnitude;
     }
 
     public float getCurrentSpeed() 

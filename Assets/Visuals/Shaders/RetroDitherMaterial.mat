@@ -37,8 +37,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _ColorResolution: 0
-    - _DitherSpead: 0
+    - _ColorResolution: 128
+    - _DitherSpead: 0.08
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

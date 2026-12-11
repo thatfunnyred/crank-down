@@ -37,6 +37,7 @@ public class CameraBehaviour : MonoBehaviour
         handleWobble();
 
         handleCameraShake();
+        handleFOV();
     }
 
     private void updateLook()
@@ -67,6 +68,13 @@ public class CameraBehaviour : MonoBehaviour
         }
 
         camHolder.localPosition = new Vector3(Random.Range(0f, 1f) * cameraShakeIncrement * cameraShakeSpread, 1.6f + Random.Range(0f, 1f) * cameraShakeIncrement * cameraShakeSpread, 0f);
+    }
+
+    private void handleFOV()
+    {
+        Camera cam = GetComponent<Camera>();
+        float magnitude = userBehaviour.getLinearVelocityMagnitude();
+        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Max(magnitude * 7f, 70f), 5f * Time.fixedDeltaTime);
     }
 
     public void setCameraShake(float shakeValue)
