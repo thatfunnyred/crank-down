@@ -78,7 +78,7 @@ public class UserBehaviour : MonoBehaviour
         float currentMaxSpeed = InputBehaviour.Instance.getShiftPressed() ? maxSpeed * shiftSpeedMultiplier : maxSpeed;
 
         Vector2 moveDir = InputBehaviour.Instance.getInputMoveVector2();
-    
+        
         if(Mathf.Abs(moveDir.magnitude) > 0f)
         {
             currentSpeed = currentSpeed < minSpeed ? minSpeed : currentSpeed + speedIncrement * Time.fixedDeltaTime;
@@ -152,6 +152,8 @@ public class UserBehaviour : MonoBehaviour
         Vector2 moveDir = InputBehaviour.Instance.getInputMoveVector2();
         if(InputBehaviour.Instance.getCPressed() && dashTimeout <= 0.1f)
         {
+            GetComponent<AudioSource>().Play();
+
             dashTimeout = dashCooldown;
 
             Vector3 dashDirection = cameraBehaviour.transform.forward;
@@ -177,9 +179,27 @@ public class UserBehaviour : MonoBehaviour
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
         if (Physics.Raycast(ray, out hit, interactReach))
         {
-            if(hit.collider.tag == "main-door")
+
+            switch(hit.collider.tag)
             {
-                GameBehaviour.Instance.loadLevel();
+                case "main-door":
+                    GameBehaviour.Instance.loadLevel();
+                    break;
+                case "start":
+                    GameBehaviour.Instance.loadRoom();
+                    break;
+                case "finish":
+                    LevelData levelData = hit.collider.GetComponent<LevelData>();
+                    GameBehaviour.Instance.completeLevel(levelData.level);
+                    break;
+                case "left-keyboard":
+                    int previousLevel = GameBehaviour.Instance.getCurrentLevel() - 1;
+                    GameBehaviour.Instance.setCurrentLevel(previousLevel);
+                    break;
+                case "right-keyboard":
+                    int nextLevel = GameBehaviour.Instance.getCurrentLevel() + 1;
+                    GameBehaviour.Instance.setCurrentLevel(nextLevel);
+                    break;
             }
         }   
     }
