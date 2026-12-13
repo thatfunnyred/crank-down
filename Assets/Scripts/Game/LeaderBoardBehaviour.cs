@@ -26,8 +26,6 @@ public class LeaderBoardBehaviour : MonoBehaviour
         }
     
         Instance = this;
-
-        DontDestroyOnLoad(gameObject);
     }
     
     private async void Start()
@@ -74,7 +72,7 @@ public class LeaderBoardBehaviour : MonoBehaviour
 
         for(int i = 0; i < 6; i++)
         {
-            leaderboardNames[i].text = " - ";
+            leaderboardNames[i].text = " — ";
         }
 
         int index = 0;
@@ -138,37 +136,36 @@ public class LeaderBoardBehaviour : MonoBehaviour
     }
 
     public async Task<float[]> SearchPlayer(int level, string playerName)
-{
+    {
     float[] output = new float[2];
-
-    try
-    {
-        var scores = await LeaderboardsService.Instance.GetScoresAsync("level_" + level);
-
-        int rank = 1;
-
-        foreach (var entry in scores.Results)
+        try
         {
-            string name = entry.PlayerName ?? "";
+            var scores = await LeaderboardsService.Instance.GetScoresAsync("level_" + level);
 
-            if (name.Contains("#"))
-                name = name.Split('#')[0];
+            int rank = 1;
 
-            if (name.Equals(playerName, StringComparison.OrdinalIgnoreCase))
+            foreach (var entry in scores.Results)
             {
-                output[0] = rank;
-                output[1] = (float)entry.Score;
-                break;
+                string name = entry.PlayerName ?? "";
+
+                if (name.Contains("#"))
+                    name = name.Split('#')[0];
+
+                if (name.Equals(playerName, StringComparison.OrdinalIgnoreCase))
+                {
+                    output[0] = rank;
+                    output[1] = (float)entry.Score;
+                    break;
+                }
+
+                rank++;
             }
-
-            rank++;
         }
-    }
-    catch (Exception e)
-    {
-        Debug.LogError(e);
-    }
+        catch (Exception e)
+        {
+            Debug.LogError(e);
+        }
 
-    return output;
-}
+        return output;
+    }
 }

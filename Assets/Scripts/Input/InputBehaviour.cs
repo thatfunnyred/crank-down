@@ -16,8 +16,6 @@ public class InputBehaviour : MonoBehaviour
 
         Instance = this;
 
-        DontDestroyOnLoad(gameObject);
-
         userInput = new UserInput();
     }
 
@@ -71,6 +69,13 @@ public class InputBehaviour : MonoBehaviour
         bool EPressed = userInput.Player.Interact.ReadValue<float>() == 1f;
 
         return EPressed;
+    }
+
+    public bool getEnterPressed()
+    {
+        bool EnterPressed = userInput.Player.Enter.ReadValue<float>() == 1f;
+
+        return EnterPressed;
     }
 
     public UserInput getUserInput()

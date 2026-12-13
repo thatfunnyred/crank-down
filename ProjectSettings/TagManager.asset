@@ -10,6 +10,7 @@ TagManager:
   - finish
   - left-keyboard
   - right-keyboard
+  - knob
   layers:
   - Default
   - TransparentFX

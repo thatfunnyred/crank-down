@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
 public class UserBehaviour : MonoBehaviour
@@ -28,6 +29,7 @@ public class UserBehaviour : MonoBehaviour
     private CameraBehaviour cameraBehaviour;
     [SerializeField] 
     private ParticleSystem speedLines;
+    [SerializeField] Image dashBar;
 
     private float currentSpeed = 0.0f;
     private float cameraX = 0.0f;
@@ -56,11 +58,15 @@ public class UserBehaviour : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if(!GameBehaviour.Instance.isRunning()) return;
+        
         updateMovement();
         updateLook();
 
         handleJump();
         handleDash();
+
+        handleFall();
     }
 
     private void updateMovement() 
@@ -106,15 +112,17 @@ public class UserBehaviour : MonoBehaviour
 
             if (Physics.SphereCast(origin, radius * 0.95f, planarVelocity.normalized, out RaycastHit hit, checkDist))
             {
-                Vector3 wallNormal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
 
-                float into = Vector3.Dot(planarVelocity, wallNormal);
-                if (into < 0f)
+                if(hit.collider.tag != "finish" && hit.collider.tag != "start") 
                 {
-                    planarVelocity -= wallNormal * into;
-                }
+                    Vector3 wallNormal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
 
-                Debug.DrawRay(hit.point, wallNormal, Color.green);
+                    float into = Vector3.Dot(planarVelocity, wallNormal);
+                    if (into < 0f)
+                    {
+                        planarVelocity -= wallNormal * into;
+                    }
+                }
             }
         }
 
@@ -149,12 +157,15 @@ public class UserBehaviour : MonoBehaviour
 
     private void handleDash() 
     {
+        dashBar.fillAmount = dashBar.fillAmount > 0.99f ? 1f : Mathf.Lerp(dashBar.fillAmount, (dashCooldown - dashTimeout)/dashCooldown, Time.fixedDeltaTime * 5f);
+
         Vector2 moveDir = InputBehaviour.Instance.getInputMoveVector2();
         if(InputBehaviour.Instance.getCPressed() && dashTimeout <= 0.1f)
         {
             GetComponent<AudioSource>().Play();
 
             dashTimeout = dashCooldown;
+            dashBar.fillAmount = 0f;
 
             Vector3 dashDirection = cameraBehaviour.transform.forward;
 
@@ -167,7 +178,7 @@ public class UserBehaviour : MonoBehaviour
             );
         }
 
-        if(dashTimeout > 0.1f) dashTimeout -= Time.fixedDeltaTime;
+        dashTimeout = dashTimeout > 0.1f ? dashTimeout - Time.fixedDeltaTime : 0f;
 
         dashVelocity = Vector3.Lerp(dashVelocity, Vector3.zero, Time.fixedDeltaTime * 5f);
     }
@@ -179,7 +190,6 @@ public class UserBehaviour : MonoBehaviour
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
         if (Physics.Raycast(ray, out hit, interactReach))
         {
-
             switch(hit.collider.tag)
             {
                 case "main-door":
@@ -193,15 +203,34 @@ public class UserBehaviour : MonoBehaviour
                     GameBehaviour.Instance.completeLevel(levelData.level);
                     break;
                 case "left-keyboard":
+                    hit.collider.GetComponent<KeyboardBehaviour>().Interact();
+
                     int previousLevel = GameBehaviour.Instance.getCurrentLevel() - 1;
                     GameBehaviour.Instance.setCurrentLevel(previousLevel);
                     break;
                 case "right-keyboard":
+                    hit.collider.GetComponent<KeyboardBehaviour>().Interact();
+
                     int nextLevel = GameBehaviour.Instance.getCurrentLevel() + 1;
                     GameBehaviour.Instance.setCurrentLevel(nextLevel);
                     break;
+                case "knob":
+                    hit.collider.GetComponent<KnobBehaviour>().Interact();
+                    break;
             }
-        }   
+        }
+    }
+
+    private void handleFall()
+    {
+        if(transform.position.y > -20f) return;
+
+        GameBehaviour.Instance.loadRoom();
+    }
+
+    public void setCameraX(float value)
+    {
+        cameraX = value;
     }
 
     public void resetMomentum()
@@ -210,6 +239,7 @@ public class UserBehaviour : MonoBehaviour
         dashVelocity = Vector3.zero;
 
         rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
     }
 
     public float getLinearVelocityMagnitude()

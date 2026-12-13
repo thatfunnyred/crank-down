@@ -3,7 +3,22 @@ guid: 3fa57b6ae0cd3624ea06353bfb5aa060
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MagicStone
+    second: {fileID: 2100000, guid: 4fcb59bcfc0b2894894feeb4e57d5bef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MagicStoneMoss
+    second: {fileID: 2100000, guid: 89006c802b2bec24a8c5841e6264de3a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PortalSurface
+    second: {fileID: 2100000, guid: b61d8a79a431fb145833d9eb2b5e925a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

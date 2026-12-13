@@ -33,6 +33,8 @@ public class CameraBehaviour : MonoBehaviour
 
     private void FixedUpdate() 
     {
+        if(!GameBehaviour.Instance.isRunning()) return;
+
         updateLook();
         handleWobble();
 
