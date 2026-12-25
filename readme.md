@@ -12,7 +12,7 @@ There's no countdown. Before each run, you turn a knob to buy the seconds you th
 
 ## FEATURES
 
-- **20 levels:** Handmade 3D courses that get harder as you go.
+- **2 levels:** Handmade 3D courses that get harder as you go.
 - **The 11-second floor:** No one can buy than 11 seconds. Hitting this floor is the test.
 - **Stat split:** Before each run, divide **11 points** between **Speed** and **Jump Power**. More speed means jumps. Less speed means jumps. Each level wants a split.
 - **Leaderboards:** Ranked by how time you spent, not just by finishing.
