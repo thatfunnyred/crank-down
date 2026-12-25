@@ -29,7 +29,7 @@ Try to find any bugs if you can, we would love your criticism on the game and an
  
 The base idea of the game is to spend as less time on each level as you can.
  
-### src="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/gamepad.svg" width="20" height="12" alt="Gamepad"> Controls: 
+### <img src="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/gamepad.svg" width="20" height="12" alt="Gamepad"> Controls: 
 `WASD - Move` <br /> 
 `Shift - Run` <br /> 
 `Space - Jump` <br /> 
