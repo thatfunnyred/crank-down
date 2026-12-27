@@ -3,13 +3,12 @@
 <div align="center">
     <i style="color: #000000aa; margin-bottom: 24px">A 3d platformer take eats on time.</i>
     <p>
-        <a href="YOUR_VERSION_URL"><img src="https://img.shields.io/badge/version-0.0.1-blue?style=flat-square" alt="Version"></a>
-        <a href="YOUR_LICENSE_URL"><img src="https://img.shields.io/badge/license-LICENSE-green?style=flat-square" alt="License"></a>
-        <a href="YOUR_BUILD_URL"><img src="https://img.shields.io/badge/build-passing-brightgreen?style=flat-square" alt="Build Status"></a>
-        <a href="YOUR_DOWNLOADS_URL"><img src="https://img.shields.io/badge/downloads-0%2B-orange?style=flat-square" alt="Downloads"></a>
+        <a href="https://github.com/thatfunnyred/crank-down/releases/tag/0.0.1"><img src="https://img.shields.io/badge/version-0.0.1-blue?style=flat-square" alt="Version"></a>
+        <a href="https://github.com/thatfunnyred/crank-down/releases/tag/0.0.1"><img src="https://img.shields.io/badge/build-passing-brightgreen?style=flat-square" alt="Build Status"></a>
+        <a href="https://github.com/thatfunnyred/crank-down/releases/tag/0.0.1"><img src="https://img.shields.io/badge/downloads-0%2B-orange?style=flat-square" alt="Downloads"></a>
     </p>
     <p style="margin-top: -12px">
-        <a href="https://google.com">Documentation</a> · <a href="https://google.com">Live Demo</a> · <a href="https://thatfunnyred.itch.io/time-to-shine">Report Bug</a>
+        <a href="https://github.com/thatfunnyred/crank-down/blob/main/readme.md">Documentation</a> · <a href="https://thatfunnyred.itch.io/time-to-shine">Live Demo</a> · <a href="https://github.com/thatfunnyred/crank-down/issues">Report Bug</a>
     </p>
 </div>
 
