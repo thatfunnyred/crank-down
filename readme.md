@@ -21,7 +21,7 @@ Take a closer look at the game by trying it on itch.io
 <br /> 
 Try to find any bugs if you can, we would love your criticism on the game and any suggestions from your side. 
  
-<p align="center"><a href="https://google.com"><img src="https://thatfunnyred.itch.io/time-to-shine" alt="Live Demo"/></a></p><p align="center"><i>Want to explore the project locally? Clone the repository and follow the set it up in unity.</i></p> 
+<p align="center"><a href="https://thatfunnyred.itch.io/time-to-shine"><img src="https://thatfunnyred.itch.io/time-to-shine" alt="Live Demo"/></a></p><p align="center"><i>Want to explore the project locally? Clone the repository and follow the set it up in unity.</i></p> 
  
 ## Game Info 
 > Faster than time itself.
